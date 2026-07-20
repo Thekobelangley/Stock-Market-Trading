@@ -1,0 +1,19 @@
+{
+  "_comment": "REFERENCE TEMPLATE ONLY — no real secrets. In the Claude Code web environment, add these as connectors via the environment settings, supplying tokens as environment secrets (NOT in this file, NOT committed to git). See SETUP.md.",
+  "mcpServers": {
+    "robinhood-trading": {
+      "type": "http",
+      "url": "https://agent.robinhood.com/mcp/trading",
+      "_auth": "OAuth completed interactively in the browser at connect time."
+    },
+    "telegram": {
+      "_note": "Example for mcp-communicator-telegram (https://github.com/qpd-v/mcp-communicator-telegram). Vet before use.",
+      "command": "npx",
+      "args": ["-y", "mcp-communicator-telegram"],
+      "env": {
+        "TELEGRAM_TOKEN": "${TELEGRAM_TOKEN}",
+        "CHAT_ID": "${CHAT_ID}"
+      }
+    }
+  }
+}
