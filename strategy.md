@@ -1,9 +1,9 @@
 # strategy.md — Robinhood Agentic Trading Strategy
 
-> **Status: DRAFT — REVIEW REQUIRED before any live trading.**
-> Sections marked ⚠️ contain my proposed defaults, not your decisions. You must
-> read, edit, and approve them before I place a single order. This file is the
-> single source of truth for the agent; if a rule isn't written here, it isn't a rule.
+> **Status: ACTIVE (2026-07-20).** Guardrails, entry/exit, and watchlist are all
+> signed off. Trading is still gated on a live Robinhood connection (`get_portfolio`
+> must return a real balance) and per-trade approval. This file is the single source
+> of truth for the agent; if a rule isn't written here, it isn't a rule.
 
 ---
 
@@ -84,15 +84,26 @@ Every candidate that is considered but NOT taken is logged in
 
 ---
 
-## 6. Watchlist ⚠️ (EMPTY — you must fill this)
-
-> **No tickers are approved yet.** The agent cannot buy anything while this list
-> is empty. Given the $100 size and $10/order cap, favor lower-priced or
-> fractional-friendly names. Add tickers and (optionally) their sector below.
+## 6. Watchlist ✅ (SIGNED OFF 2026-07-20)
 
 | Ticker | Sector | Notes |
 |--------|--------|-------|
-| _(none yet)_ | | |
+| **SPY** | Broad-market ETF (S&P 500) | Equity ETF — allowed. High share price → **fractional shares required**. |
+
+### Watchlist-specific rules & realities for SPY
+1. **Fractional shares required.** SPY trades well above the $10/order cap
+   (~$600/share range), so every order is a fractional buy (~0.016 share at $10).
+   The agent must confirm the Robinhood agentic account supports fractional equity
+   orders; if it does not, SPY is untradeable at this account size and we revisit.
+2. **Position cap binds hard.** With the 25% single-position limit, **at most $25**
+   of the $100 account can ever sit in SPY. The rest stays in cash. This is a
+   one-name watchlist by choice.
+3. **Sector cap effectively N/A.** SPY is diversified across all sectors, so the
+   40% single-sector limit doesn't meaningfully apply to it; the 25% position cap
+   is the governing constraint.
+4. **Entry will rarely trigger.** RSI(14) < 35 on SPY only occurs during real
+   market pullbacks/corrections — expect long stretches with no qualifying entry.
+   That is intended (buy oversold dips in an uptrend), not a malfunction.
 
 ---
 
@@ -110,3 +121,4 @@ by telling the agent directly.
 |------|--------|----|
 | 2026-07-20 | Initial draft created; guardrails locked, entry/exit/watchlist marked REVIEW REQUIRED | agent |
 | 2026-07-20 | Entry + exit criteria signed off (take-profit changed 8% → 15%, 3:1 R:R). Watchlist still empty — remains DRAFT until tickers added | user |
+| 2026-07-20 | Watchlist set to SPY (fractional required, 25% position cap = max $25). Status flipped DRAFT → ACTIVE | user |
