@@ -6,8 +6,20 @@ Running log of every trade **executed**, **considered-and-rejected**, and every
 Account baseline: **$100.00** · Per-trade cap: **$10** · Daily: **3 trades / $30 notional**
 · Max position: **25%** · Max sector: **40%** · Mode: **ask-before-every-trade**
 
-> No trades have occurred. Robinhood MCP is not yet connected, so no `get_portfolio`
-> baseline has been recorded.
+> No trades have occurred yet.
+
+## Baseline
+
+| Field | Value |
+|-------|-------|
+| First `get_portfolio` (Agentic acct ••••1155) | 2026-07-20 |
+| Account value | $100.00 |
+| Cash | $100.00 |
+| Buying power | $100.00 |
+| Open positions | None |
+| Account type | Cash (no margin) |
+
+Connection confirmed live via `get_portfolio`. Starting P&L reference: **$100.00**.
 
 ---
 
