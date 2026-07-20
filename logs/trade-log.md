@@ -47,7 +47,11 @@ _(none yet)_
 
 ## Considered & rejected
 
-_(none yet)_
+### [2026-07-20 ~03:10 ET] SPY — NO ENTRY (signal check)
+- What I saw: price $743.18, 200-day SMA $696.69 (price above MA ✔), RSI(14) daily = 48.4.
+- Why no trade: entry requires RSI(14) < 35; 48.4 is mid-range, not oversold. Trend
+  filter met but momentum trigger not met. Market also closed (pre-open).
+- Action: standing by. No order placed.
 
 Template:
 ```
