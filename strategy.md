@@ -107,11 +107,18 @@ Every candidate that is considered but NOT taken is logged in
 
 ---
 
-## 7. Approval mode
+## 7. Approval mode & notification channel
 
 **ASK BEFORE EVERY TRADE.** The agent presents thesis + guardrail checks +
 order preview, then waits for explicit "yes" before executing. Change this only
 by telling the agent directly.
+
+**Channel: this Claude chat session (2026-07-20).** All notifications, theses,
+order previews, fills, and daily P&L summaries are delivered here, and approvals
+are given here. Telegram is **deferred** — `api.telegram.org` is blocked by this
+web environment's network policy, so the notifier script (`scripts/notify_telegram.sh`)
+is dormant until the network policy is opened or a hosted Telegram connector is added.
+Reminder: revoke any bot token that was pasted in chat.
 
 ---
 
