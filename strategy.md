@@ -57,10 +57,7 @@ which is a different, looser control. To keep the spirit of risk control:
 
 ---
 
-## 3. Entry criteria ⚠️ (PROPOSED — replace with your own)
-
-> I am filling this with a conservative, commonly-used template because you have
-> not yet given me your entry signals. **Do not trade on these until you confirm them.**
+## 3. Entry criteria ✅ (SIGNED OFF 2026-07-20)
 
 A candidate is eligible to BUY only if ALL are true:
 1. Ticker is on the **approved watchlist** (Section 6).
@@ -70,13 +67,15 @@ A candidate is eligible to BUY only if ALL are true:
 5. The order passes all hard guardrails and `review_equity_order` returns no blocking warning.
 6. Confidence is stated as Low / Medium / High with a one-line rationale.
 
-## 4. Exit criteria ⚠️ (PROPOSED — replace with your own)
+## 4. Exit criteria ✅ (SIGNED OFF 2026-07-20)
 
 Exit a position when ANY is true:
-1. **Take-profit:** +8% from entry.
+1. **Take-profit:** +15% from entry.
 2. **Stop-loss:** −5% from entry (hard stop; overrides everything except the kill switch).
 3. **Signal invalidation:** price closes back below the 200-day MA.
 4. **Time stop:** position held 10 trading days with no progress toward target.
+
+> Reward:risk = +15% / −5% = **3:1**.
 
 ## 5. Rejected-trade logging
 
@@ -110,3 +109,4 @@ by telling the agent directly.
 | Date | Change | By |
 |------|--------|----|
 | 2026-07-20 | Initial draft created; guardrails locked, entry/exit/watchlist marked REVIEW REQUIRED | agent |
+| 2026-07-20 | Entry + exit criteria signed off (take-profit changed 8% → 15%, 3:1 R:R). Watchlist still empty — remains DRAFT until tickers added | user |
