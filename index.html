@@ -257,10 +257,25 @@
     }
     .limits li strong { color: var(--ink); }
 
-    /* ---- 10. FIGURE / INLINE SVG CHART ----------------------------------- */
-    figure.chart { margin: 2.5rem 0 0; }
+    /* ---- 10. FIGURES / INLINE SVG CHARTS --------------------------------- */
+    /* The two charts sit side by side on desktop (a wider bar chart + a
+       narrower pie), and stack vertically on mobile via the media query. */
+    .charts {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;   /* bar chart gets more room than the pie */
+      gap: clamp(1.5rem, 4vw, 2.5rem);
+      align-items: start;
+      margin-top: 2.5rem;
+    }
+    figure.chart { margin: 0; }
     figure.chart figcaption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.75rem; }
     .chart svg { width: 100%; height: auto; display: block; }
+
+    /* A small legend for the pie chart: a colored swatch + a label per slice. */
+    .legend { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.5rem; font-size: 0.88rem; }
+    .legend li { display: flex; align-items: center; gap: 0.6rem; color: var(--ink); }
+    .legend .swatch { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+    .legend .count { margin-left: auto; color: var(--ink-soft); }
 
     /* ---- 11. FOOTER ------------------------------------------------------ */
     footer { padding: clamp(2.5rem, 6vw, 4rem) 0; color: var(--ink-soft); font-size: 0.9rem; }
@@ -285,6 +300,7 @@
     @media (max-width: 820px) {
       .cols3        { grid-template-columns: 1fr; }   /* stack the 3 method columns */
       .strategy-grid { grid-template-columns: 1fr; }  /* stack the 2 strategy columns */
+      .charts        { grid-template-columns: 1fr; }  /* stack the bar + pie charts */
     }
 
     /* --- Phones: TURN THE TABLE INTO STACKED CARDS ------------------------
@@ -343,10 +359,10 @@
       <span class="eyebrow">Research Portfolio · Publishing Analysis</span>
       <h1>What Makes Narrative Nonfiction Sell</h1>
       <p class="lede">
-        A close read of twelve best-selling works of narrative nonfiction — from
-        <em>In Cold Blood</em> to <em>Sapiens</em> — examining the patterns behind
-        their reach, their staying power, and the strategies that turned true
-        stories into commercial phenomena.
+        A close read of twelve best-selling works of narrative nonfiction
+        published since 2016 — from <em>Educated</em> to Prince Harry&rsquo;s
+        <em>Spare</em> — examining the patterns behind their reach, their staying
+        power, and the strategies that turned true stories into commercial phenomena.
       </p>
 
       <!-- A few headline numbers. These are summarized from the data below. -->
@@ -356,15 +372,15 @@
           <span class="cap">Books analyzed</span>
         </li>
         <li>
-          <span class="num">1966&ndash;2018</span>
+          <span class="num">2016&ndash;2023</span>
           <span class="cap">Publication span</span>
         </li>
         <li>
-          <span class="num">5</span>
+          <span class="num">4</span>
           <span class="cap">Adapted for screen</span>
         </li>
         <li>
-          <span class="num">8.5M+</span>
+          <span class="num">6.8M+</span>
           <span class="cap">Goodreads ratings, combined</span>
         </li>
       </ul>
@@ -471,6 +487,7 @@
           <p class="kicker">02 · THE DATA</p>
           <h2>Twelve books, compared</h2>
           <p>
+            Every title here was published in <strong>2016 or later</strong>.
             Click any column heading to sort the table (click again to reverse).
             On a phone, each book collapses into its own card &mdash; no sideways
             scrolling. &ldquo;Not disclosed&rdquo; means no reliable public sales
@@ -492,7 +509,7 @@
               card layout (the label shows to the left of each value).
           -->
           <table class="data" id="bookTable">
-            <caption>Table 1 — Best-selling narrative nonfiction. Sales are publisher/press-reported; Goodreads figures are a July 2026 snapshot.</caption>
+            <caption>Table 1 — Best-selling narrative nonfiction published 2016&ndash;present. Sales are publisher/press-reported; Goodreads figures are a July 2026 snapshot.</caption>
             <thead>
               <tr>
                 <th scope="col" data-type="text"   aria-sort="none"><button type="button">Title <span class="arrow" aria-hidden="true"></span></button></th>
@@ -509,15 +526,15 @@
             <tbody>
               <!-- Row 1 -->
               <tr>
-                <td data-label="Title">Sapiens: A Brief History of Humankind</td>
-                <td data-label="Author">Yuval Noah Harari</td>
-                <td data-label="Year" data-sort="2014">2014</td>
-                <td data-label="Publisher">Harper / Harvill Secker</td>
-                <td data-label="Copies sold" data-sort="25">25M+</td>
-                <td data-label="Goodreads rating" data-sort="4.32">4.32</td>
-                <td data-label="Ratings" data-sort="1100000">1.1M</td>
-                <td data-label="Subject">Human history</td>
-                <td data-label="Screen adaptation" class="muted">None</td>
+                <td data-label="Title">Becoming</td>
+                <td data-label="Author">Michelle Obama</td>
+                <td data-label="Year" data-sort="2018">2018</td>
+                <td data-label="Publisher">Crown</td>
+                <td data-label="Copies sold" data-sort="17">17M+</td>
+                <td data-label="Goodreads rating" data-sort="4.43">4.43</td>
+                <td data-label="Ratings" data-sort="1230000">1.23M</td>
+                <td data-label="Subject">Political memoir</td>
+                <td data-label="Screen adaptation">Netflix doc (2020)</td>
               </tr>
               <!-- Row 2 -->
               <tr>
@@ -533,89 +550,17 @@
               </tr>
               <!-- Row 3 -->
               <tr>
-                <td data-label="Title">Killers of the Flower Moon</td>
-                <td data-label="Author">David Grann</td>
-                <td data-label="Year" data-sort="2017">2017</td>
-                <td data-label="Publisher">Doubleday</td>
-                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
-                <td data-label="Goodreads rating" data-sort="4.14">4.14</td>
-                <td data-label="Ratings" data-sort="460000">460K</td>
-                <td data-label="Subject">True crime / history</td>
-                <td data-label="Screen adaptation">Film (2023)</td>
+                <td data-label="Title">Spare</td>
+                <td data-label="Author">Prince Harry</td>
+                <td data-label="Year" data-sort="2023">2023</td>
+                <td data-label="Publisher">Random House</td>
+                <td data-label="Copies sold" data-sort="6">6M+</td>
+                <td data-label="Goodreads rating" data-sort="3.83">3.83</td>
+                <td data-label="Ratings" data-sort="441000">441K</td>
+                <td data-label="Subject">Royal memoir</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
               </tr>
               <!-- Row 4 -->
-              <tr>
-                <td data-label="Title">Into Thin Air</td>
-                <td data-label="Author">Jon Krakauer</td>
-                <td data-label="Year" data-sort="1997">1997</td>
-                <td data-label="Publisher">Villard</td>
-                <td data-label="Copies sold" data-sort="3">3M+ in print</td>
-                <td data-label="Goodreads rating" data-sort="4.25">4.25</td>
-                <td data-label="Ratings" data-sort="540000">540K</td>
-                <td data-label="Subject">Adventure / disaster</td>
-                <td data-label="Screen adaptation" class="muted">None (direct)</td>
-              </tr>
-              <!-- Row 5 -->
-              <tr>
-                <td data-label="Title">The Immortal Life of Henrietta Lacks</td>
-                <td data-label="Author">Rebecca Skloot</td>
-                <td data-label="Year" data-sort="2010">2010</td>
-                <td data-label="Publisher">Crown</td>
-                <td data-label="Copies sold" data-sort="2.5">2.5M+</td>
-                <td data-label="Goodreads rating" data-sort="4.13">4.13</td>
-                <td data-label="Ratings" data-sort="760000">760K</td>
-                <td data-label="Subject">Science ethics</td>
-                <td data-label="Screen adaptation">HBO film (2017)</td>
-              </tr>
-              <!-- Row 6 -->
-              <tr>
-                <td data-label="Title">Unbroken</td>
-                <td data-label="Author">Laura Hillenbrand</td>
-                <td data-label="Year" data-sort="2010">2010</td>
-                <td data-label="Publisher">Random House</td>
-                <td data-label="Copies sold" data-sort="4">4M+</td>
-                <td data-label="Goodreads rating" data-sort="4.38">4.38</td>
-                <td data-label="Ratings" data-sort="940000">940K</td>
-                <td data-label="Subject">WWII survival</td>
-                <td data-label="Screen adaptation">Film (2014)</td>
-              </tr>
-              <!-- Row 7 -->
-              <tr>
-                <td data-label="Title">In Cold Blood</td>
-                <td data-label="Author">Truman Capote</td>
-                <td data-label="Year" data-sort="1966">1966</td>
-                <td data-label="Publisher">Random House</td>
-                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
-                <td data-label="Goodreads rating" data-sort="4.09">4.09</td>
-                <td data-label="Ratings" data-sort="750000">750K</td>
-                <td data-label="Subject">True crime</td>
-                <td data-label="Screen adaptation">Film (1967)</td>
-              </tr>
-              <!-- Row 8 -->
-              <tr>
-                <td data-label="Title">The Devil in the White City</td>
-                <td data-label="Author">Erik Larson</td>
-                <td data-label="Year" data-sort="2003">2003</td>
-                <td data-label="Publisher">Crown</td>
-                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
-                <td data-label="Goodreads rating" data-sort="4.00">4.00</td>
-                <td data-label="Ratings" data-sort="773000">773K</td>
-                <td data-label="Subject">History / true crime</td>
-                <td data-label="Screen adaptation" class="muted">None</td>
-              </tr>
-              <!-- Row 9 -->
-              <tr>
-                <td data-label="Title">Bad Blood</td>
-                <td data-label="Author">John Carreyrou</td>
-                <td data-label="Year" data-sort="2018">2018</td>
-                <td data-label="Publisher">Knopf</td>
-                <td data-label="Copies sold" data-sort="1">~1M</td>
-                <td data-label="Goodreads rating" data-sort="4.38">4.38</td>
-                <td data-label="Ratings" data-sort="230000">230K</td>
-                <td data-label="Subject">Business fraud</td>
-                <td data-label="Screen adaptation" class="muted">None</td>
-              </tr>
-              <!-- Row 10 -->
               <tr>
                 <td data-label="Title">Born a Crime</td>
                 <td data-label="Author">Trevor Noah</td>
@@ -627,81 +572,207 @@
                 <td data-label="Subject">Memoir / apartheid</td>
                 <td data-label="Screen adaptation" class="muted">None</td>
               </tr>
+              <!-- Row 5 -->
+              <tr>
+                <td data-label="Title">Maybe You Should Talk to Someone</td>
+                <td data-label="Author">Lori Gottlieb</td>
+                <td data-label="Year" data-sort="2019">2019</td>
+                <td data-label="Publisher">Houghton Mifflin Harcourt</td>
+                <td data-label="Copies sold" data-sort="2">~2M</td>
+                <td data-label="Goodreads rating" data-sort="4.36">4.36</td>
+                <td data-label="Ratings" data-sort="306000">306K</td>
+                <td data-label="Subject">Therapy memoir</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 6 -->
+              <tr>
+                <td data-label="Title">Crying in H Mart</td>
+                <td data-label="Author">Michelle Zauner</td>
+                <td data-label="Year" data-sort="2021">2021</td>
+                <td data-label="Publisher">Knopf</td>
+                <td data-label="Copies sold" data-sort="1">~1M</td>
+                <td data-label="Goodreads rating" data-sort="4.23">4.23</td>
+                <td data-label="Ratings" data-sort="555000">555K</td>
+                <td data-label="Subject">Grief memoir</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 7 -->
+              <tr>
+                <td data-label="Title">Killers of the Flower Moon</td>
+                <td data-label="Author">David Grann</td>
+                <td data-label="Year" data-sort="2017">2017</td>
+                <td data-label="Publisher">Doubleday</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="4.14">4.14</td>
+                <td data-label="Ratings" data-sort="460000">460K</td>
+                <td data-label="Subject">True crime / history</td>
+                <td data-label="Screen adaptation">Film (2023)</td>
+              </tr>
+              <!-- Row 8 -->
+              <tr>
+                <td data-label="Title">Say Nothing</td>
+                <td data-label="Author">Patrick Radden Keefe</td>
+                <td data-label="Year" data-sort="2019">2019</td>
+                <td data-label="Publisher">Doubleday</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="4.47">4.47</td>
+                <td data-label="Ratings" data-sort="177000">177K</td>
+                <td data-label="Subject">True crime / the Troubles</td>
+                <td data-label="Screen adaptation">FX series (2024)</td>
+              </tr>
+              <!-- Row 9 -->
+              <tr>
+                <td data-label="Title">Empire of Pain</td>
+                <td data-label="Author">Patrick Radden Keefe</td>
+                <td data-label="Year" data-sort="2021">2021</td>
+                <td data-label="Publisher">Doubleday</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="4.53">4.53</td>
+                <td data-label="Ratings" data-sort="119000">119K</td>
+                <td data-label="Subject">Opioid crisis</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 10 -->
+              <tr>
+                <td data-label="Title">The Wager</td>
+                <td data-label="Author">David Grann</td>
+                <td data-label="Year" data-sort="2023">2023</td>
+                <td data-label="Publisher">Doubleday</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="4.17">4.17</td>
+                <td data-label="Ratings" data-sort="234000">234K</td>
+                <td data-label="Subject">Maritime survival</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
               <!-- Row 11 -->
               <tr>
-                <td data-label="Title">The Warmth of Other Suns</td>
-                <td data-label="Author">Isabel Wilkerson</td>
-                <td data-label="Year" data-sort="2010">2010</td>
-                <td data-label="Publisher">Random House</td>
-                <td data-label="Copies sold" data-sort="1">1M+</td>
-                <td data-label="Goodreads rating" data-sort="4.45">4.45</td>
-                <td data-label="Ratings" data-sort="100000">100K</td>
-                <td data-label="Subject">History / migration</td>
-                <td data-label="Screen adaptation" class="muted">None</td>
+                <td data-label="Title">Hillbilly Elegy</td>
+                <td data-label="Author">J.D. Vance</td>
+                <td data-label="Year" data-sort="2016">2016</td>
+                <td data-label="Publisher">Harper</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="3.79">3.79</td>
+                <td data-label="Ratings" data-sort="418000">418K</td>
+                <td data-label="Subject">Appalachian memoir</td>
+                <td data-label="Screen adaptation">Netflix film (2020)</td>
               </tr>
               <!-- Row 12 -->
               <tr>
-                <td data-label="Title">Just Mercy</td>
-                <td data-label="Author">Bryan Stevenson</td>
-                <td data-label="Year" data-sort="2014">2014</td>
-                <td data-label="Publisher">Spiegel &amp; Grau</td>
-                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
-                <td data-label="Goodreads rating" data-sort="4.61">4.61</td>
-                <td data-label="Ratings" data-sort="270000">270K</td>
-                <td data-label="Subject">Criminal justice</td>
-                <td data-label="Screen adaptation">Film (2019)</td>
+                <td data-label="Title">Bad Blood</td>
+                <td data-label="Author">John Carreyrou</td>
+                <td data-label="Year" data-sort="2018">2018</td>
+                <td data-label="Publisher">Knopf</td>
+                <td data-label="Copies sold" data-sort="1">~1M</td>
+                <td data-label="Goodreads rating" data-sort="4.38">4.38</td>
+                <td data-label="Ratings" data-sort="230000">230K</td>
+                <td data-label="Subject">Business fraud</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <!-- ---- INLINE SVG CHART ----------------------------------------
-             A simple bar chart drawn directly in the HTML (no image file,
-             no external library). Because an SVG chart conveys meaning, we
-             give it role="img" and a <title>/<desc> so screen readers can
-             announce it. This is the "alt text" for a vector image. -->
-        <figure class="chart">
-          <svg viewBox="0 0 720 300" role="img"
-               aria-labelledby="chartTitle chartDesc">
-            <title id="chartTitle">Goodreads ratings by number of ratings</title>
-            <desc id="chartDesc">
-              Horizontal bar chart comparing the approximate number of Goodreads
-              ratings for the four most-rated books: Educated with about 1.8
-              million, Sapiens with about 1.1 million, Unbroken with about 940
-              thousand, and Born a Crime with about 826 thousand.
-            </desc>
+        <!-- ---- INLINE SVG CHARTS ---------------------------------------
+             Two charts drawn directly in the HTML (no image files, no external
+             chart library): a horizontal BAR chart and a PIE chart. Because a
+             chart conveys meaning, each <svg> gets role="img" plus a
+             <title>/<desc> that describes the data in words. That description
+             IS the accessible "alt text" a screen reader announces. -->
+        <div class="charts">
 
-            <!-- Bars. Each bar's width is scaled to its rating count.
-                 (Values are illustrative of the four most-rated titles.) -->
-            <!-- Educated: 1.8M -->
-            <rect x="170" y="20"  width="500" height="34" fill="#a8432a"></rect>
-            <text x="160" y="42"  text-anchor="end" font-size="15" fill="#21201d" font-family="Georgia, serif">Educated</text>
-            <text x="678" y="42"  text-anchor="start" font-size="13" fill="#55524d">1.8M</text>
+          <!-- CHART 1: BAR CHART — reported copies sold -->
+          <figure class="chart">
+            <svg viewBox="0 0 720 320" role="img"
+                 aria-labelledby="barTitle barDesc">
+              <title id="barTitle">Reported copies sold, by book</title>
+              <desc id="barDesc">
+                Horizontal bar chart of reported worldwide copies sold for the seven
+                books with disclosed figures: Becoming about 17 million, Educated
+                about 8 million, Spare about 6 million, Born a Crime about 3 million,
+                Maybe You Should Talk to Someone about 2 million, and Bad Blood and
+                Crying in H Mart about 1 million each. Five other titles did not
+                disclose sales and are not shown.
+              </desc>
 
-            <!-- Sapiens: 1.1M -->
-            <rect x="170" y="70"  width="306" height="34" fill="#a8432a" opacity="0.85"></rect>
-            <text x="160" y="92"  text-anchor="end" font-size="15" fill="#21201d" font-family="Georgia, serif">Sapiens</text>
-            <text x="484" y="92"  text-anchor="start" font-size="13" fill="#55524d">1.1M</text>
+              <!-- Each bar's width is scaled so 17M = 480px (about 28px per million).
+                   Name label sits to the LEFT; the value sits to the RIGHT of the bar. -->
+              <!-- Becoming: 17M -->
+              <rect x="160" y="20"  width="480" height="26" fill="#a8432a"></rect>
+              <text x="152" y="38"  text-anchor="end"   font-size="13" fill="#21201d" font-family="Georgia, serif">Becoming</text>
+              <text x="648" y="38"  text-anchor="start" font-size="12" fill="#55524d">17M+</text>
+              <!-- Educated: 8M -->
+              <rect x="160" y="62"  width="226" height="26" fill="#a8432a"></rect>
+              <text x="152" y="80"  text-anchor="end"   font-size="13" fill="#21201d" font-family="Georgia, serif">Educated</text>
+              <text x="394" y="80"  text-anchor="start" font-size="12" fill="#55524d">8M+</text>
+              <!-- Spare: 6M -->
+              <rect x="160" y="104" width="169" height="26" fill="#a8432a"></rect>
+              <text x="152" y="122" text-anchor="end"   font-size="13" fill="#21201d" font-family="Georgia, serif">Spare</text>
+              <text x="337" y="122" text-anchor="start" font-size="12" fill="#55524d">6M+</text>
+              <!-- Born a Crime: 3M -->
+              <rect x="160" y="146" width="85"  height="26" fill="#a8432a"></rect>
+              <text x="152" y="164" text-anchor="end"   font-size="13" fill="#21201d" font-family="Georgia, serif">Born a Crime</text>
+              <text x="253" y="164" text-anchor="start" font-size="12" fill="#55524d">3M+</text>
+              <!-- Maybe You Should Talk to Someone: 2M -->
+              <rect x="160" y="188" width="56"  height="26" fill="#a8432a"></rect>
+              <text x="152" y="206" text-anchor="end"   font-size="13" fill="#21201d" font-family="Georgia, serif">Maybe You Should Talk</text>
+              <text x="224" y="206" text-anchor="start" font-size="12" fill="#55524d">~2M</text>
+              <!-- Bad Blood: 1M -->
+              <rect x="160" y="230" width="28"  height="26" fill="#a8432a"></rect>
+              <text x="152" y="248" text-anchor="end"   font-size="13" fill="#21201d" font-family="Georgia, serif">Bad Blood</text>
+              <text x="196" y="248" text-anchor="start" font-size="12" fill="#55524d">~1M</text>
+              <!-- Crying in H Mart: 1M -->
+              <rect x="160" y="272" width="28"  height="26" fill="#a8432a"></rect>
+              <text x="152" y="290" text-anchor="end"   font-size="13" fill="#21201d" font-family="Georgia, serif">Crying in H Mart</text>
+              <text x="196" y="290" text-anchor="start" font-size="12" fill="#55524d">~1M</text>
 
-            <!-- Unbroken: 940K -->
-            <rect x="170" y="120" width="261" height="34" fill="#a8432a" opacity="0.7"></rect>
-            <text x="160" y="142" text-anchor="end" font-size="15" fill="#21201d" font-family="Georgia, serif">Unbroken</text>
-            <text x="439" y="142" text-anchor="start" font-size="13" fill="#55524d">940K</text>
+              <!-- Baseline + axis note -->
+              <line x1="160" y1="306" x2="640" y2="306" stroke="#e4e0d9" stroke-width="1"></line>
+              <text x="160" y="318" font-size="11" fill="#55524d">Reported copies sold, worldwide, all formats (publisher/press figures)</text>
+            </svg>
+            <figcaption>
+              Figure 1 — Reported copies sold for the seven titles with public
+              figures. Five books did not disclose sales and are omitted. Numbers
+              are publisher/press-reported, not audited.
+            </figcaption>
+          </figure>
 
-            <!-- Born a Crime: 826K -->
-            <rect x="170" y="170" width="230" height="34" fill="#a8432a" opacity="0.55"></rect>
-            <text x="160" y="192" text-anchor="end" font-size="15" fill="#21201d" font-family="Georgia, serif">Born a Crime</text>
-            <text x="408" y="192" text-anchor="start" font-size="13" fill="#55524d">826K</text>
+          <!-- CHART 2: PIE CHART — subject mix of all 12 books -->
+          <figure class="chart">
+            <svg viewBox="0 0 220 240" role="img"
+                 aria-labelledby="pieTitle pieDesc">
+              <title id="pieTitle">The twelve books by subject</title>
+              <desc id="pieDesc">
+                Pie chart grouping all twelve books by subject: seven are memoirs
+                (58 percent), four are investigative or true-crime works (33 percent),
+                and one is a maritime survival narrative (8 percent).
+              </desc>
 
-            <!-- Baseline -->
-            <line x1="170" y1="230" x2="670" y2="230" stroke="#e4e0d9" stroke-width="1"></line>
-            <text x="170" y="252" font-size="12" fill="#55524d">Approx. Goodreads ratings (higher = more read &amp; reviewed)</text>
-          </svg>
-          <figcaption>
-            Figure 1 — Reader engagement, measured by Goodreads rating volume, for
-            the four most-reviewed titles in the set. Rating counts are a July 2026 snapshot.
-          </figcaption>
-        </figure>
+              <!-- Pie slices are SVG <path>s. Each path draws a wedge from the
+                   center (110,110), out to the edge, along an arc, and back.
+                   The arc coordinates were pre-calculated from each slice's share.
+                   A white stroke separates the slices. -->
+              <!-- Memoir: 7 of 12 (210 degrees) -->
+              <path d="M110,110 L110,10 A100,100 0 1 1 60,196.60 Z" fill="#a8432a" stroke="#fff" stroke-width="2"></path>
+              <!-- Investigative / true crime: 4 of 12 (120 degrees) -->
+              <path d="M110,110 L60,196.60 A100,100 0 0 1 60,23.40 Z" fill="#cd8a76" stroke="#fff" stroke-width="2"></path>
+              <!-- Maritime survival: 1 of 12 (30 degrees) -->
+              <path d="M110,110 L60,23.40 A100,100 0 0 1 110,10 Z" fill="#e7d0c8" stroke="#fff" stroke-width="2"></path>
+            </svg>
+
+            <!-- A visible legend so the pie is readable without relying on color
+                 perception alone. Counts double as an at-a-glance summary. -->
+            <ul class="legend" aria-hidden="false">
+              <li><span class="swatch" style="background:#a8432a"></span> Memoir <span class="count">7</span></li>
+              <li><span class="swatch" style="background:#cd8a76"></span> Investigative / true crime <span class="count">4</span></li>
+              <li><span class="swatch" style="background:#e7d0c8"></span> Maritime survival <span class="count">1</span></li>
+            </ul>
+            <figcaption>
+              Figure 2 — Subject mix across all twelve titles. Memoir dominates the
+              recent narrative-nonfiction bestseller list.
+            </figcaption>
+          </figure>
+
+        </div>
       </div>
     </section>
 
@@ -724,10 +795,10 @@
             <p>
               A film or series introduces the story to people who will never
               browse a nonfiction shelf, then sends a share of them back to the
-              book. Five of the twelve were adapted, and each release drove a fresh
-              sales wave years after publication.
+              book. Four of the twelve were adapted, and each release drove a fresh
+              sales wave after publication.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Killers of the Flower Moon, Unbroken, Just Mercy, The Immortal Life of Henrietta Lacks, In Cold Blood.</p>
+            <p class="evidence"><strong>Seen in:</strong> Killers of the Flower Moon (2023 film), Becoming (Netflix, 2020), Hillbilly Elegy (Netflix, 2020), Say Nothing (FX series, 2024).</p>
           </article>
 
           <article class="strategy">
@@ -737,7 +808,7 @@
               single title into thousands of guaranteed copies &mdash; and a
               steady word-of-mouth flywheel that keeps selling every academic year.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Just Mercy, Educated, The Warmth of Other Suns, The Immortal Life of Henrietta Lacks.</p>
+            <p class="evidence"><strong>Seen in:</strong> Educated, Becoming, Maybe You Should Talk to Someone, Crying in H Mart.</p>
           </article>
 
           <article class="strategy">
@@ -747,7 +818,7 @@
               broadcaster or a thinker on the global stage arrives with millions
               already listening, so the book debuts to demand rather than silence.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Born a Crime (Trevor Noah, <em>The Daily Show</em>); Sapiens (Harari&rsquo;s TED/Davos reach).</p>
+            <p class="evidence"><strong>Seen in:</strong> Becoming (Michelle Obama); Born a Crime (Trevor Noah, <em>The Daily Show</em>); Spare (Prince Harry).</p>
           </article>
 
           <article class="strategy">
@@ -757,7 +828,7 @@
               fraud &mdash; travels by word of mouth and never dates. These books
               keep recruiting readers decades after release with no new marketing.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> In Cold Blood (since 1966), Into Thin Air, Bad Blood.</p>
+            <p class="evidence"><strong>Seen in:</strong> Say Nothing (the Troubles), Empire of Pain (the opioid crisis), Bad Blood (Silicon Valley fraud), The Wager (shipwreck &amp; mutiny).</p>
           </article>
 
           <article class="strategy">
@@ -767,7 +838,7 @@
               edition, illustrated version &mdash; opens whole new audiences a
               single hardcover never could, especially in schools and on commutes.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Born a Crime (acclaimed audiobook), Killers of the Flower Moon (young-readers edition), Sapiens (graphic-novel series).</p>
+            <p class="evidence"><strong>Seen in:</strong> Born a Crime (acclaimed audiobook), Becoming (author-read audio), Crying in H Mart (audiobook edition).</p>
           </article>
         </div>
       </div>
@@ -791,11 +862,11 @@
             <h3>Backlist longevity</h3>
             <p>
               Narrative nonfiction ages gracefully. A strong title keeps selling
-              at near-zero marginal marketing cost for decades, so lifetime revenue
-              dwarfs the first-year spike &mdash; the deepest form of profitability
-              in publishing.
+              at near-zero marginal marketing cost for years after launch, so
+              lifetime revenue dwarfs the first-year spike &mdash; the deepest form
+              of profitability in publishing.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> In Cold Blood (60 years in print), Into Thin Air (3M+ copies in print).</p>
+            <p class="evidence"><strong>Seen in:</strong> Educated (2+ years on the NYT bestseller list), Born a Crime (sustained school &amp; book-club adoption).</p>
           </article>
 
           <article class="strategy">
@@ -805,7 +876,7 @@
               many revenue streams &mdash; option fees, adaptation deals, and a
               sales bump when the screen version lands, all without writing a new book.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Killers of the Flower Moon, Just Mercy, Unbroken; Sapiens in 65+ languages.</p>
+            <p class="evidence"><strong>Seen in:</strong> Killers of the Flower Moon (2023 film), The Wager (Scorsese/DiCaprio in development), Say Nothing (FX series).</p>
           </article>
 
           <article class="strategy">
@@ -815,7 +886,7 @@
               e-book, and special editions &mdash; each capturing a different
               willingness to pay and extending the revenue curve for years.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Educated and Born a Crime (strong across print + audio); Sapiens (illustrated editions).</p>
+            <p class="evidence"><strong>Seen in:</strong> Becoming and Spare (record-breaking day-one print, audio &amp; e-book); Educated (strong across formats).</p>
           </article>
 
           <article class="strategy">
@@ -825,7 +896,7 @@
               against a proven name, and each release lifts the entire backlist &mdash;
               a franchise built on a single author&rsquo;s reliability.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Yuval Noah Harari (Homo Deus, 21 Lessons); Erik Larson&rsquo;s repeat bestsellers.</p>
+            <p class="evidence"><strong>Seen in:</strong> David Grann (Killers of the Flower Moon &rarr; The Wager); Patrick Radden Keefe (Say Nothing &rarr; Empire of Pain).</p>
           </article>
 
           <article class="strategy">
@@ -835,7 +906,7 @@
               large, predictable, repeat volume at full margin &mdash; the opposite
               of the boom-and-bust of consumer retail.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Just Mercy, The Warmth of Other Suns, The Immortal Life of Henrietta Lacks.</p>
+            <p class="evidence"><strong>Seen in:</strong> Educated, Maybe You Should Talk to Someone, Becoming.</p>
           </article>
 
           <article class="strategy">
@@ -845,7 +916,7 @@
               marketing. It signals quality to new buyers indefinitely and keeps a
               title in gift-guides and curricula long after launch.
             </p>
-            <p class="evidence"><strong>Seen in:</strong> Bad Blood (FT Book of the Year), Just Mercy (Carnegie Medal), Born a Crime (Thurber Prize).</p>
+            <p class="evidence"><strong>Seen in:</strong> Bad Blood (FT Book of the Year), Say Nothing (NBCC Award), Empire of Pain (Baillie Gifford Prize).</p>
           </article>
         </div>
       </div>
@@ -869,7 +940,7 @@
           <li><strong>Survivorship bias.</strong> This is a set of twelve <em>winners</em>. Studying only bestsellers can&rsquo;t reveal which of the same strategies also failed for the many books you&rsquo;ve never heard of.</li>
           <li><strong>Correlation, not causation.</strong> A book with a film adaptation and high sales doesn&rsquo;t prove the adaptation caused the sales &mdash; strong books get adapted <em>because</em> they already sold. The patterns are suggestive, not proven levers.</li>
           <li><strong>An Anglophone, Western skew.</strong> The list centers on US/UK publishing and English-language reception, missing bestsellers and dynamics in other markets and languages.</li>
-          <li><strong>Fuzzy genre boundaries.</strong> &ldquo;Narrative nonfiction&rdquo; blurs into memoir, history, and true crime. In Cold Blood was even coined a &ldquo;nonfiction novel.&rdquo; Different genre lines would change the sample.</li>
+          <li><strong>Fuzzy genre boundaries.</strong> &ldquo;Narrative nonfiction&rdquo; blurs into memoir, history, and true crime &mdash; several titles here (Becoming, Spare, Crying in H Mart) are really memoirs. Different genre lines would change the sample.</li>
           <li><strong>Unverifiable numbers were omitted.</strong> Where no reliable public figure existed, the cell reads &ldquo;Not disclosed&rdquo; rather than an estimate &mdash; so the table is intentionally incomplete in places.</li>
         </ul>
       </div>
