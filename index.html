@@ -1,0 +1,975 @@
+<!--
+  ============================================================================
+  NARRATIVE NONFICTION BESTSELLERS — A RESEARCH PORTFOLIO
+  ============================================================================
+  This is a SINGLE, SELF-CONTAINED web page. Everything it needs (styles and
+  the little bit of JavaScript that sorts the table) lives right here in this
+  one file. You can open it by double-clicking it, or host it anywhere.
+
+  HOW THIS FILE IS ORGANIZED (top to bottom):
+    1. <head>      -> page settings + ALL of the CSS (the visual styling)
+    2. <header>    -> the title area ("hero")
+    3. <nav>       -> jump links to each section
+    4. <main>      -> the five content sections:
+                        - Methodology   (3 columns on desktop)
+                        - The Data       (sortable table / mobile cards)
+                        - Audience Growth Strategies
+                        - Profitability Strategies
+                        - Limitations
+    5. <footer>    -> closing notes + sources
+    6. <script>    -> makes the table sortable when you click a column header
+
+  BEGINNER NOTES:
+    - "Semantic HTML" means we use tags that describe MEANING (<header>,
+      <nav>, <main>, <section>, <table>) instead of generic <div>s. This
+      helps screen readers and search engines understand the page.
+    - "Responsive" means the layout adapts to the screen width. We do this
+      with CSS "media queries" (@media ...). See the CSS comments below.
+    - "Accent color" is defined ONCE as a CSS variable (--accent) so you can
+      change the whole site's highlight color by editing a single line.
+-->
+<!-- lang="en" tells browsers/screen readers the page is in English. -->
+<html lang="en">
+<head>
+  <!-- charset = which characters the file uses. utf-8 supports every language + emoji. -->
+  <meta charset="UTF-8" />
+
+  <!-- This line makes the page mobile-responsive. Without it, phones would
+       shrink the whole desktop layout to fit, making text tiny. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- A short description search engines/social previews may show. -->
+  <meta name="description"
+        content="A research portfolio analyzing 12 best-selling narrative nonfiction books: methodology, a sortable data comparison, audience-growth and profitability strategies, and limitations." />
+
+  <!-- The text shown in the browser tab. -->
+  <title>Narrative Nonfiction Bestsellers — A Research Portfolio</title>
+
+  <!-- ======================================================================
+       ALL CSS (styling) LIVES INSIDE THIS <style> BLOCK.
+       Read the comments to learn what each group of rules does.
+       ====================================================================== -->
+  <style>
+    /* ---- 1. DESIGN TOKENS ------------------------------------------------
+       CSS "custom properties" (variables). Defined on :root (the whole page)
+       so we can reuse them everywhere. Change a value here and it updates
+       across the entire site. This is the ONE place to edit colors/spacing. */
+    :root {
+      --accent:        #a8432a;   /* THE single accent color (a warm terracotta) */
+      --accent-soft:   #f6ece7;   /* a very light tint of the accent, for backgrounds */
+      --ink:           #21201d;   /* near-black text color */
+      --ink-soft:      #55524d;   /* softer gray for secondary text */
+      --line:          #e4e0d9;   /* hairline border color */
+      --paper:         #fbfaf7;   /* the warm off-white page background */
+      --card:          #ffffff;   /* white for cards/table so they lift off the paper */
+
+      /* Spacing scale. Using variables keeps whitespace consistent + generous. */
+      --space:         1.25rem;   /* base spacing unit */
+      --radius:        10px;      /* rounded-corner radius */
+      --maxw:          1120px;    /* max content width; keeps line lengths readable */
+
+      /* Fonts: a serif for headings (editorial feel) + a clean sans for body.
+         These are "system" fonts already on the reader's device, so nothing
+         needs to be downloaded and the page loads instantly. */
+      --serif: Georgia, "Times New Roman", "Iowan Old Style", serif;
+      --sans:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ---- 2. GLOBAL RESET / BASE -----------------------------------------
+       box-sizing:border-box makes width include padding+border (easier math).
+       The * selector applies it to every element. */
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }   /* smooth-scroll when nav links are clicked */
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.05rem;
+      line-height: 1.7;              /* generous line spacing = easier reading */
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* A reusable centered container with side padding.
+       Applied to sections so content never touches the screen edges. */
+    .wrap {
+      width: 100%;
+      max-width: var(--maxw);
+      margin: 0 auto;               /* 0 top/bottom, auto left/right = centered */
+      padding: 0 clamp(1.1rem, 4vw, 2.5rem);  /* clamp = min, preferred, max */
+    }
+
+    /* Headings use the serif font for an editorial, print-like tone. */
+    h1, h2, h3 { font-family: var(--serif); line-height: 1.2; font-weight: 700; }
+
+    a { color: var(--accent); }     /* links use the accent color */
+
+    /* ---- 3. HERO / HEADER ------------------------------------------------ */
+    header.hero {
+      border-bottom: 1px solid var(--line);
+      padding: clamp(3rem, 9vw, 6rem) 0 clamp(2rem, 6vw, 3.5rem);
+    }
+    /* A small "eyebrow" label above the title. */
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;       /* wide letter-spacing = refined, editorial */
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    header.hero h1 {
+      font-size: clamp(2.2rem, 6vw, 3.7rem);   /* scales with screen size */
+      margin: 0 0 1rem;
+      max-width: 20ch;              /* limit width so the big title wraps nicely */
+    }
+    .lede {                          /* the intro paragraph under the title */
+      font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+      color: var(--ink-soft);
+      max-width: 60ch;
+      margin: 0;
+    }
+    /* The small stat row under the intro (a few highlight numbers). */
+    .stats {
+      list-style: none; padding: 0;
+      margin: 2.5rem 0 0;
+      display: flex; flex-wrap: wrap; gap: clamp(1.5rem, 5vw, 3.5rem);
+    }
+    .stats .num { font-family: var(--serif); font-size: 2rem; color: var(--accent); display: block; }
+    .stats .cap { font-size: 0.85rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* ---- 4. STICKY NAV ---------------------------------------------------
+       position:sticky keeps this bar pinned to the top as you scroll. */
+    nav.jump {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(251, 250, 247, 0.9);
+      backdrop-filter: blur(8px);   /* frosted-glass effect behind the bar */
+      border-bottom: 1px solid var(--line);
+    }
+    nav.jump ul {
+      list-style: none; margin: 0; padding: 0.75rem 0;
+      display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem;
+      font-size: 0.9rem;
+    }
+    nav.jump a { color: var(--ink-soft); text-decoration: none; }
+    nav.jump a:hover, nav.jump a:focus { color: var(--accent); }
+
+    /* ---- 5. SECTIONS ----------------------------------------------------- */
+    section { padding: clamp(3rem, 8vw, 5.5rem) 0; border-bottom: 1px solid var(--line); }
+    .section-head { max-width: 62ch; margin-bottom: 2.5rem; }
+    .section-head h2 {
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      margin: 0 0 0.75rem;
+    }
+    /* A small numbered kicker beside each section heading (01, 02 ...). */
+    .kicker { color: var(--accent); font-family: var(--sans); font-weight: 700;
+              font-size: 0.85rem; letter-spacing: 0.15em; }
+    .section-head p { color: var(--ink-soft); margin: 0; }
+
+    /* ---- 6. METHODOLOGY: 3-COLUMN GRID ----------------------------------
+       CSS Grid. On desktop: 3 equal columns. The @media rule near the bottom
+       collapses this to a single stacked column on narrow screens. */
+    .cols3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);  /* three equal columns */
+      gap: clamp(1.25rem, 3vw, 2rem);
+    }
+    .method-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.75rem 1.6rem;
+    }
+    .method-card .step {                       /* the little "01 · Gather" tag */
+      display: inline-block; font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-soft);
+      padding: 0.3rem 0.6rem; border-radius: 6px; margin-bottom: 1rem;
+    }
+    .method-card h3 { margin: 0 0 0.6rem; font-size: 1.25rem; }
+    .method-card p  { margin: 0 0 1rem; color: var(--ink-soft); font-size: 0.98rem; }
+    /* A small "tool" chip list inside each methodology card. */
+    .tools { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tools li {
+      font-size: 0.8rem; border: 1px solid var(--line);
+      border-radius: 999px; padding: 0.25rem 0.7rem; color: var(--ink);
+      background: #fff;
+    }
+
+    /* ---- 7. THE DATA TABLE ----------------------------------------------- */
+    /* .table-wrap allows horizontal scrolling as a graceful fallback on
+       medium screens; on phones we switch to cards instead (see @media). */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+
+    table.data { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+    table.data caption { text-align: left; padding: 1rem 1.1rem 0; color: var(--ink-soft); font-size: 0.85rem; }
+
+    /* STICKY HEADER ROW: position:sticky + top:0 keeps the <thead> visible
+       while you scroll the table body. z-index keeps it above the cells. */
+    table.data thead th {
+      position: sticky; top: 0; z-index: 5;
+      background: var(--ink); color: #fff;
+      text-align: left; font-family: var(--sans); font-weight: 600;
+      padding: 0.85rem 1rem; white-space: nowrap;
+    }
+    /* Sortable headers are buttons for accessibility (keyboard + screen reader).
+       We reset the button so it looks like plain header text. */
+    table.data thead th button {
+      all: unset; cursor: pointer; display: inline-flex; align-items: center;
+      gap: 0.4rem; color: #fff; font: inherit; width: 100%;
+    }
+    table.data thead th button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+    /* The little up/down arrow that shows current sort direction. */
+    .arrow { font-size: 0.7rem; opacity: 0.5; }
+    th[aria-sort="ascending"]  .arrow::after { content: "▲"; opacity: 1; }
+    th[aria-sort="descending"] .arrow::after { content: "▼"; opacity: 1; }
+    th[aria-sort="none"]       .arrow::after { content: "↕"; }
+
+    table.data tbody td { padding: 0.8rem 1rem; border-top: 1px solid var(--line); vertical-align: top; }
+    table.data tbody tr:nth-child(even) { background: #faf8f4; }  /* subtle zebra striping */
+    table.data tbody td:first-child { font-weight: 600; }         /* bold the book title */
+    .muted { color: var(--ink-soft); }                            /* for "Not disclosed" */
+
+    /* ---- 8. STRATEGY LISTS (Audience / Profitability) -------------------- */
+    .strategy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(1.25rem, 3vw, 2rem); }
+    .strategy {
+      background: var(--card); border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);   /* accent stripe on the left edge */
+      border-radius: var(--radius); padding: 1.5rem 1.6rem;
+    }
+    .strategy h3 { margin: 0 0 0.5rem; font-size: 1.2rem; }
+    .strategy p  { margin: 0; color: var(--ink-soft); font-size: 0.97rem; }
+    .strategy .evidence {                       /* the "Seen in: ..." example line */
+      margin-top: 0.9rem; font-size: 0.85rem; color: var(--ink);
+      border-top: 1px dashed var(--line); padding-top: 0.7rem;
+    }
+    .strategy .evidence strong { color: var(--accent); }
+
+    /* ---- 9. LIMITATIONS LIST --------------------------------------------- */
+    .limits { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+    .limits li { padding-left: 1.6rem; position: relative; color: var(--ink-soft); }
+    /* A custom accent-colored marker instead of a default bullet. */
+    .limits li::before {
+      content: "—"; position: absolute; left: 0; color: var(--accent); font-weight: 700;
+    }
+    .limits li strong { color: var(--ink); }
+
+    /* ---- 10. FIGURE / INLINE SVG CHART ----------------------------------- */
+    figure.chart { margin: 2.5rem 0 0; }
+    figure.chart figcaption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.75rem; }
+    .chart svg { width: 100%; height: auto; display: block; }
+
+    /* ---- 11. FOOTER ------------------------------------------------------ */
+    footer { padding: clamp(2.5rem, 6vw, 4rem) 0; color: var(--ink-soft); font-size: 0.9rem; }
+    footer h2 { color: var(--ink); font-size: 1.2rem; margin: 0 0 0.75rem; }
+    footer ul { padding-left: 1.1rem; margin: 0.5rem 0 1.5rem; }
+    footer a { color: var(--accent); }
+
+    /* A visually-hidden helper: text present for screen readers but not shown.
+       Used for extra context that would be visual clutter on screen. */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* ======================================================================
+       12. RESPONSIVE RULES (MEDIA QUERIES)
+       These only apply when the screen is narrower than the given width.
+       This is where the layout "collapses" for tablets and phones.
+       ====================================================================== */
+
+    /* --- Tablets and below: methodology 3 columns -> 1 column, strategy 2->1 --- */
+    @media (max-width: 820px) {
+      .cols3        { grid-template-columns: 1fr; }   /* stack the 3 method columns */
+      .strategy-grid { grid-template-columns: 1fr; }  /* stack the 2 strategy columns */
+    }
+
+    /* --- Phones: TURN THE TABLE INTO STACKED CARDS ------------------------
+       Instead of a wide, horizontally-scrolling table, each book becomes a
+       vertical card. The trick:
+         - Make each <tr> a bordered card (display:block).
+         - Hide the <thead> (its labels move into each cell instead).
+         - Each <td> shows its column name via a data-label attribute + ::before.
+       We wrote data-label="..." on every <td> in the HTML for exactly this. */
+    @media (max-width: 680px) {
+      .table-wrap { overflow-x: visible; border: none; background: transparent; }
+      table.data caption { padding-left: 0; }
+
+      /* Hide the real header row (labels are shown per-cell instead). */
+      table.data thead { position: absolute; left: -9999px; }
+
+      table.data, table.data tbody, table.data tr, table.data td { display: block; width: 100%; }
+
+      table.data tr {
+        background: var(--card) !important;   /* override zebra striping */
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-bottom: 1rem;
+        padding: 0.5rem 0.25rem;
+      }
+      table.data td {
+        border: none;
+        border-bottom: 1px solid var(--line);
+        display: flex; justify-content: space-between; gap: 1rem;
+        padding: 0.6rem 1rem; text-align: right;
+      }
+      table.data tr td:last-child { border-bottom: none; }
+
+      /* Show the column name (from data-label) on the LEFT of each row. */
+      table.data td::before {
+        content: attr(data-label);
+        font-weight: 600; color: var(--ink);
+        text-align: left; margin-right: 1rem; flex-shrink: 0;
+      }
+      table.data tbody td:first-child { font-size: 1.05rem; }
+    }
+
+    /* --- Respect users who prefer reduced motion (accessibility). --- */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========================= HERO / HEADER ============================= -->
+  <!-- <header> is the introductory banner of the page. -->
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Research Portfolio · Publishing Analysis</span>
+      <h1>What Makes Narrative Nonfiction Sell</h1>
+      <p class="lede">
+        A close read of twelve best-selling works of narrative nonfiction — from
+        <em>In Cold Blood</em> to <em>Sapiens</em> — examining the patterns behind
+        their reach, their staying power, and the strategies that turned true
+        stories into commercial phenomena.
+      </p>
+
+      <!-- A few headline numbers. These are summarized from the data below. -->
+      <ul class="stats">
+        <li>
+          <span class="num">12</span>
+          <span class="cap">Books analyzed</span>
+        </li>
+        <li>
+          <span class="num">1966&ndash;2018</span>
+          <span class="cap">Publication span</span>
+        </li>
+        <li>
+          <span class="num">5</span>
+          <span class="cap">Adapted for screen</span>
+        </li>
+        <li>
+          <span class="num">8.5M+</span>
+          <span class="cap">Goodreads ratings, combined</span>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ========================= JUMP NAVIGATION =========================== -->
+  <!-- Sticky in-page links. Each href="#id" jumps to the matching section. -->
+  <nav class="jump" aria-label="Section navigation">
+    <div class="wrap">
+      <ul>
+        <li><a href="#methodology">Methodology</a></li>
+        <li><a href="#data">The Data</a></li>
+        <li><a href="#audience">Audience Growth</a></li>
+        <li><a href="#profit">Profitability</a></li>
+        <li><a href="#limitations">Limitations</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- <main> holds the primary content of the page (one per page). -->
+  <main>
+
+    <!-- ======================= 1. METHODOLOGY ========================== -->
+    <section id="methodology">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">01 · METHODOLOGY</p>
+          <h2>How this analysis was built</h2>
+          <p>
+            This project was assembled with AI assistance, then checked by hand.
+            The three stages below spell out which tool did which task and how
+            every figure was verified before it made it into the table. Where a
+            number could not be confirmed from a primary source, it is marked
+            &ldquo;Not disclosed&rdquo; rather than estimated.
+          </p>
+        </div>
+
+        <!-- THREE-COLUMN LAYOUT (collapses to a single column on mobile). -->
+        <div class="cols3">
+
+          <!-- Column 1 -->
+          <article class="method-card">
+            <span class="step">01 · Gather</span>
+            <h3>Sourcing the titles &amp; figures</h3>
+            <p>
+              I used <strong>Claude</strong> with live web search to assemble the
+              candidate list of widely-recognized narrative nonfiction bestsellers,
+              then to pull each book&rsquo;s publication year, publisher, reported
+              sales, and Goodreads reception. Search results were collected from
+              multiple pages per book rather than a single source.
+            </p>
+            <ul class="tools" aria-label="Tools used in this stage">
+              <li>Claude</li>
+              <li>Web search</li>
+              <li>Goodreads</li>
+            </ul>
+          </article>
+
+          <!-- Column 2 -->
+          <article class="method-card">
+            <span class="step">02 · Structure</span>
+            <h3>Normalizing &amp; analyzing</h3>
+            <p>
+              <strong>Claude</strong> normalized the raw findings into one
+              consistent schema (same fields, same units) and built the sortable
+              comparison table. The audience-growth and profitability sections are
+              analytical &mdash; patterns I drew <em>from</em> the assembled data
+              (adaptations, backlist longevity, format laddering), not new facts.
+            </p>
+            <ul class="tools" aria-label="Tools used in this stage">
+              <li>Claude</li>
+              <li>Pattern analysis</li>
+              <li>HTML / CSS</li>
+            </ul>
+          </article>
+
+          <!-- Column 3 -->
+          <article class="method-card">
+            <span class="step">03 · Verify</span>
+            <h3>Checking every number</h3>
+            <p>
+              I cross-checked each figure against <strong>primary sources</strong>
+              &mdash; Goodreads for ratings, publisher pages (Penguin Random House,
+              Crown, Knopf) and Wikipedia for sales and publication facts. Sales are
+              publisher/press-reported, not audited; Goodreads ratings are a
+              snapshot dated <strong>July 2026</strong> and drift over time.
+            </p>
+            <ul class="tools" aria-label="Tools used in this stage">
+              <li>Manual cross-check</li>
+              <li>Publisher pages</li>
+              <li>Wikipedia</li>
+            </ul>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 2. THE DATA ============================= -->
+    <section id="data">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">02 · THE DATA</p>
+          <h2>Twelve books, compared</h2>
+          <p>
+            Click any column heading to sort the table (click again to reverse).
+            On a phone, each book collapses into its own card &mdash; no sideways
+            scrolling. &ldquo;Not disclosed&rdquo; means no reliable public sales
+            figure was found.
+          </p>
+        </div>
+
+        <!-- The .table-wrap allows horizontal scroll on mid-size screens. -->
+        <div class="table-wrap">
+          <!--
+            NOTES FOR THE BEGINNER:
+            - <thead> = header row (sticky). Each <th> holds a <button> so it can
+              be clicked AND focused with the keyboard.
+            - aria-sort tells screen readers the current sort state.
+            - data-type="number|text" tells our JavaScript how to compare values.
+            - On numeric cells we add data-sort="12.5" so sorting uses the real
+              number even when the visible text is like "12.5M+" or "Not disclosed".
+            - Every <td> has data-label="Column name" which powers the mobile
+              card layout (the label shows to the left of each value).
+          -->
+          <table class="data" id="bookTable">
+            <caption>Table 1 — Best-selling narrative nonfiction. Sales are publisher/press-reported; Goodreads figures are a July 2026 snapshot.</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="text"   aria-sort="none"><button type="button">Title <span class="arrow" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"   aria-sort="none"><button type="button">Author <span class="arrow" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="number" aria-sort="none"><button type="button">Year <span class="arrow" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"   aria-sort="none"><button type="button">Publisher <span class="arrow" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="number" aria-sort="none"><button type="button">Copies sold <span class="arrow" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="number" aria-sort="none"><button type="button">Goodreads <span class="arrow" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="number" aria-sort="none"><button type="button">Ratings <span class="arrow" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"   aria-sort="none"><button type="button">Subject <span class="arrow" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"   aria-sort="none"><button type="button">Screen adaptation <span class="arrow" aria-hidden="true"></span></button></th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Row 1 -->
+              <tr>
+                <td data-label="Title">Sapiens: A Brief History of Humankind</td>
+                <td data-label="Author">Yuval Noah Harari</td>
+                <td data-label="Year" data-sort="2014">2014</td>
+                <td data-label="Publisher">Harper / Harvill Secker</td>
+                <td data-label="Copies sold" data-sort="25">25M+</td>
+                <td data-label="Goodreads rating" data-sort="4.32">4.32</td>
+                <td data-label="Ratings" data-sort="1100000">1.1M</td>
+                <td data-label="Subject">Human history</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 2 -->
+              <tr>
+                <td data-label="Title">Educated</td>
+                <td data-label="Author">Tara Westover</td>
+                <td data-label="Year" data-sort="2018">2018</td>
+                <td data-label="Publisher">Random House</td>
+                <td data-label="Copies sold" data-sort="8">8M+</td>
+                <td data-label="Goodreads rating" data-sort="4.47">4.47</td>
+                <td data-label="Ratings" data-sort="1800000">1.8M</td>
+                <td data-label="Subject">Memoir / education</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 3 -->
+              <tr>
+                <td data-label="Title">Killers of the Flower Moon</td>
+                <td data-label="Author">David Grann</td>
+                <td data-label="Year" data-sort="2017">2017</td>
+                <td data-label="Publisher">Doubleday</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="4.14">4.14</td>
+                <td data-label="Ratings" data-sort="460000">460K</td>
+                <td data-label="Subject">True crime / history</td>
+                <td data-label="Screen adaptation">Film (2023)</td>
+              </tr>
+              <!-- Row 4 -->
+              <tr>
+                <td data-label="Title">Into Thin Air</td>
+                <td data-label="Author">Jon Krakauer</td>
+                <td data-label="Year" data-sort="1997">1997</td>
+                <td data-label="Publisher">Villard</td>
+                <td data-label="Copies sold" data-sort="3">3M+ in print</td>
+                <td data-label="Goodreads rating" data-sort="4.25">4.25</td>
+                <td data-label="Ratings" data-sort="540000">540K</td>
+                <td data-label="Subject">Adventure / disaster</td>
+                <td data-label="Screen adaptation" class="muted">None (direct)</td>
+              </tr>
+              <!-- Row 5 -->
+              <tr>
+                <td data-label="Title">The Immortal Life of Henrietta Lacks</td>
+                <td data-label="Author">Rebecca Skloot</td>
+                <td data-label="Year" data-sort="2010">2010</td>
+                <td data-label="Publisher">Crown</td>
+                <td data-label="Copies sold" data-sort="2.5">2.5M+</td>
+                <td data-label="Goodreads rating" data-sort="4.13">4.13</td>
+                <td data-label="Ratings" data-sort="760000">760K</td>
+                <td data-label="Subject">Science ethics</td>
+                <td data-label="Screen adaptation">HBO film (2017)</td>
+              </tr>
+              <!-- Row 6 -->
+              <tr>
+                <td data-label="Title">Unbroken</td>
+                <td data-label="Author">Laura Hillenbrand</td>
+                <td data-label="Year" data-sort="2010">2010</td>
+                <td data-label="Publisher">Random House</td>
+                <td data-label="Copies sold" data-sort="4">4M+</td>
+                <td data-label="Goodreads rating" data-sort="4.38">4.38</td>
+                <td data-label="Ratings" data-sort="940000">940K</td>
+                <td data-label="Subject">WWII survival</td>
+                <td data-label="Screen adaptation">Film (2014)</td>
+              </tr>
+              <!-- Row 7 -->
+              <tr>
+                <td data-label="Title">In Cold Blood</td>
+                <td data-label="Author">Truman Capote</td>
+                <td data-label="Year" data-sort="1966">1966</td>
+                <td data-label="Publisher">Random House</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="4.09">4.09</td>
+                <td data-label="Ratings" data-sort="750000">750K</td>
+                <td data-label="Subject">True crime</td>
+                <td data-label="Screen adaptation">Film (1967)</td>
+              </tr>
+              <!-- Row 8 -->
+              <tr>
+                <td data-label="Title">The Devil in the White City</td>
+                <td data-label="Author">Erik Larson</td>
+                <td data-label="Year" data-sort="2003">2003</td>
+                <td data-label="Publisher">Crown</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="4.00">4.00</td>
+                <td data-label="Ratings" data-sort="773000">773K</td>
+                <td data-label="Subject">History / true crime</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 9 -->
+              <tr>
+                <td data-label="Title">Bad Blood</td>
+                <td data-label="Author">John Carreyrou</td>
+                <td data-label="Year" data-sort="2018">2018</td>
+                <td data-label="Publisher">Knopf</td>
+                <td data-label="Copies sold" data-sort="1">~1M</td>
+                <td data-label="Goodreads rating" data-sort="4.38">4.38</td>
+                <td data-label="Ratings" data-sort="230000">230K</td>
+                <td data-label="Subject">Business fraud</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 10 -->
+              <tr>
+                <td data-label="Title">Born a Crime</td>
+                <td data-label="Author">Trevor Noah</td>
+                <td data-label="Year" data-sort="2016">2016</td>
+                <td data-label="Publisher">Spiegel &amp; Grau</td>
+                <td data-label="Copies sold" data-sort="3">3M+</td>
+                <td data-label="Goodreads rating" data-sort="4.49">4.49</td>
+                <td data-label="Ratings" data-sort="826000">826K</td>
+                <td data-label="Subject">Memoir / apartheid</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 11 -->
+              <tr>
+                <td data-label="Title">The Warmth of Other Suns</td>
+                <td data-label="Author">Isabel Wilkerson</td>
+                <td data-label="Year" data-sort="2010">2010</td>
+                <td data-label="Publisher">Random House</td>
+                <td data-label="Copies sold" data-sort="1">1M+</td>
+                <td data-label="Goodreads rating" data-sort="4.45">4.45</td>
+                <td data-label="Ratings" data-sort="100000">100K</td>
+                <td data-label="Subject">History / migration</td>
+                <td data-label="Screen adaptation" class="muted">None</td>
+              </tr>
+              <!-- Row 12 -->
+              <tr>
+                <td data-label="Title">Just Mercy</td>
+                <td data-label="Author">Bryan Stevenson</td>
+                <td data-label="Year" data-sort="2014">2014</td>
+                <td data-label="Publisher">Spiegel &amp; Grau</td>
+                <td data-label="Copies sold" data-sort="-1" class="muted">Not disclosed</td>
+                <td data-label="Goodreads rating" data-sort="4.61">4.61</td>
+                <td data-label="Ratings" data-sort="270000">270K</td>
+                <td data-label="Subject">Criminal justice</td>
+                <td data-label="Screen adaptation">Film (2019)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ---- INLINE SVG CHART ----------------------------------------
+             A simple bar chart drawn directly in the HTML (no image file,
+             no external library). Because an SVG chart conveys meaning, we
+             give it role="img" and a <title>/<desc> so screen readers can
+             announce it. This is the "alt text" for a vector image. -->
+        <figure class="chart">
+          <svg viewBox="0 0 720 300" role="img"
+               aria-labelledby="chartTitle chartDesc">
+            <title id="chartTitle">Goodreads ratings by number of ratings</title>
+            <desc id="chartDesc">
+              Horizontal bar chart comparing the approximate number of Goodreads
+              ratings for the four most-rated books: Educated with about 1.8
+              million, Sapiens with about 1.1 million, Unbroken with about 940
+              thousand, and Born a Crime with about 826 thousand.
+            </desc>
+
+            <!-- Bars. Each bar's width is scaled to its rating count.
+                 (Values are illustrative of the four most-rated titles.) -->
+            <!-- Educated: 1.8M -->
+            <rect x="170" y="20"  width="500" height="34" fill="#a8432a"></rect>
+            <text x="160" y="42"  text-anchor="end" font-size="15" fill="#21201d" font-family="Georgia, serif">Educated</text>
+            <text x="678" y="42"  text-anchor="start" font-size="13" fill="#55524d">1.8M</text>
+
+            <!-- Sapiens: 1.1M -->
+            <rect x="170" y="70"  width="306" height="34" fill="#a8432a" opacity="0.85"></rect>
+            <text x="160" y="92"  text-anchor="end" font-size="15" fill="#21201d" font-family="Georgia, serif">Sapiens</text>
+            <text x="484" y="92"  text-anchor="start" font-size="13" fill="#55524d">1.1M</text>
+
+            <!-- Unbroken: 940K -->
+            <rect x="170" y="120" width="261" height="34" fill="#a8432a" opacity="0.7"></rect>
+            <text x="160" y="142" text-anchor="end" font-size="15" fill="#21201d" font-family="Georgia, serif">Unbroken</text>
+            <text x="439" y="142" text-anchor="start" font-size="13" fill="#55524d">940K</text>
+
+            <!-- Born a Crime: 826K -->
+            <rect x="170" y="170" width="230" height="34" fill="#a8432a" opacity="0.55"></rect>
+            <text x="160" y="192" text-anchor="end" font-size="15" fill="#21201d" font-family="Georgia, serif">Born a Crime</text>
+            <text x="408" y="192" text-anchor="start" font-size="13" fill="#55524d">826K</text>
+
+            <!-- Baseline -->
+            <line x1="170" y1="230" x2="670" y2="230" stroke="#e4e0d9" stroke-width="1"></line>
+            <text x="170" y="252" font-size="12" fill="#55524d">Approx. Goodreads ratings (higher = more read &amp; reviewed)</text>
+          </svg>
+          <figcaption>
+            Figure 1 — Reader engagement, measured by Goodreads rating volume, for
+            the four most-reviewed titles in the set. Rating counts are a July 2026 snapshot.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== 3. AUDIENCE GROWTH ========================= -->
+    <section id="audience">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">03 · AUDIENCE GROWTH</p>
+          <h2>How these books found their readers</h2>
+          <p>
+            Reach in narrative nonfiction rarely comes from the writing alone.
+            Across the twelve titles, five repeatable audience-growth patterns
+            stand out &mdash; each grounded in specific books from the table above.
+          </p>
+        </div>
+
+        <div class="strategy-grid">
+          <article class="strategy">
+            <h3>Screen adaptation as a discovery engine</h3>
+            <p>
+              A film or series introduces the story to people who will never
+              browse a nonfiction shelf, then sends a share of them back to the
+              book. Five of the twelve were adapted, and each release drove a fresh
+              sales wave years after publication.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Killers of the Flower Moon, Unbroken, Just Mercy, The Immortal Life of Henrietta Lacks, In Cold Blood.</p>
+          </article>
+
+          <article class="strategy">
+            <h3>Institutional &amp; book-club adoption</h3>
+            <p>
+              Common-read programs, university syllabi, and book clubs convert a
+              single title into thousands of guaranteed copies &mdash; and a
+              steady word-of-mouth flywheel that keeps selling every academic year.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Just Mercy, Educated, The Warmth of Other Suns, The Immortal Life of Henrietta Lacks.</p>
+          </article>
+
+          <article class="strategy">
+            <h3>The author&rsquo;s existing platform</h3>
+            <p>
+              A built-in audience shortcuts the hardest part of launch. A famous
+              broadcaster or a thinker on the global stage arrives with millions
+              already listening, so the book debuts to demand rather than silence.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Born a Crime (Trevor Noah, <em>The Daily Show</em>); Sapiens (Harari&rsquo;s TED/Davos reach).</p>
+          </article>
+
+          <article class="strategy">
+            <h3>An evergreen, high-stakes hook</h3>
+            <p>
+              A visceral human question &mdash; survival, injustice, a murder, a
+              fraud &mdash; travels by word of mouth and never dates. These books
+              keep recruiting readers decades after release with no new marketing.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> In Cold Blood (since 1966), Into Thin Air, Bad Blood.</p>
+          </article>
+
+          <article class="strategy">
+            <h3>Format &amp; edition laddering</h3>
+            <p>
+              Meeting readers where they are &mdash; audiobook, young-reader
+              edition, illustrated version &mdash; opens whole new audiences a
+              single hardcover never could, especially in schools and on commutes.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Born a Crime (acclaimed audiobook), Killers of the Flower Moon (young-readers edition), Sapiens (graphic-novel series).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PROFITABILITY =========================== -->
+    <section id="profit">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">04 · PROFITABILITY</p>
+          <h2>Where the money actually comes from</h2>
+          <p>
+            Growing an audience and earning from one are different problems. The
+            titles that stayed profitable share a handful of structural advantages
+            that compound long after the initial launch.
+          </p>
+        </div>
+
+        <div class="strategy-grid">
+          <article class="strategy">
+            <h3>Backlist longevity</h3>
+            <p>
+              Narrative nonfiction ages gracefully. A strong title keeps selling
+              at near-zero marginal marketing cost for decades, so lifetime revenue
+              dwarfs the first-year spike &mdash; the deepest form of profitability
+              in publishing.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> In Cold Blood (60 years in print), Into Thin Air (3M+ copies in print).</p>
+          </article>
+
+          <article class="strategy">
+            <h3>Rights &amp; adaptation licensing</h3>
+            <p>
+              Selling film, TV, and translation rights turns one manuscript into
+              many revenue streams &mdash; option fees, adaptation deals, and a
+              sales bump when the screen version lands, all without writing a new book.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Killers of the Flower Moon, Just Mercy, Unbroken; Sapiens in 65+ languages.</p>
+          </article>
+
+          <article class="strategy">
+            <h3>Format laddering &amp; price tiers</h3>
+            <p>
+              The same content is resold across hardcover, paperback, audio,
+              e-book, and special editions &mdash; each capturing a different
+              willingness to pay and extending the revenue curve for years.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Educated and Born a Crime (strong across print + audio); Sapiens (illustrated editions).</p>
+          </article>
+
+          <article class="strategy">
+            <h3>Author-brand extension</h3>
+            <p>
+              A breakout book de-risks the next one. Publishers pay advances
+              against a proven name, and each release lifts the entire backlist &mdash;
+              a franchise built on a single author&rsquo;s reliability.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Yuval Noah Harari (Homo Deus, 21 Lessons); Erik Larson&rsquo;s repeat bestsellers.</p>
+          </article>
+
+          <article class="strategy">
+            <h3>Institutional &amp; bulk sales</h3>
+            <p>
+              Course adoptions, corporate orders, and common-read programs produce
+              large, predictable, repeat volume at full margin &mdash; the opposite
+              of the boom-and-bust of consumer retail.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Just Mercy, The Warmth of Other Suns, The Immortal Life of Henrietta Lacks.</p>
+          </article>
+
+          <article class="strategy">
+            <h3>Awards as durable marketing</h3>
+            <p>
+              A prize sticker or bestseller ranking is permanent, free shelf
+              marketing. It signals quality to new buyers indefinitely and keeps a
+              title in gift-guides and curricula long after launch.
+            </p>
+            <p class="evidence"><strong>Seen in:</strong> Bad Blood (FT Book of the Year), Just Mercy (Carnegie Medal), Born a Crime (Thurber Prize).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. LIMITATIONS ============================= -->
+    <section id="limitations">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">05 · LIMITATIONS</p>
+          <h2>What this analysis can&rsquo;t tell you</h2>
+          <p>
+            Honesty about the data&rsquo;s limits is part of the method. These
+            caveats should temper every conclusion drawn above.
+          </p>
+        </div>
+
+        <ul class="limits">
+          <li><strong>Sales figures are reported, not audited.</strong> &ldquo;Copies sold&rdquo; numbers come from publisher and press statements. Industry trackers such as BookScan capture only a slice of retail, and &ldquo;copies in print&rdquo; is not the same as &ldquo;copies sold.&rdquo;</li>
+          <li><strong>Goodreads is a biased sample.</strong> Its ratings skew toward engaged, English-language, online readers and are not representative of all buyers. The figures here are a snapshot and shift daily.</li>
+          <li><strong>Survivorship bias.</strong> This is a set of twelve <em>winners</em>. Studying only bestsellers can&rsquo;t reveal which of the same strategies also failed for the many books you&rsquo;ve never heard of.</li>
+          <li><strong>Correlation, not causation.</strong> A book with a film adaptation and high sales doesn&rsquo;t prove the adaptation caused the sales &mdash; strong books get adapted <em>because</em> they already sold. The patterns are suggestive, not proven levers.</li>
+          <li><strong>An Anglophone, Western skew.</strong> The list centers on US/UK publishing and English-language reception, missing bestsellers and dynamics in other markets and languages.</li>
+          <li><strong>Fuzzy genre boundaries.</strong> &ldquo;Narrative nonfiction&rdquo; blurs into memoir, history, and true crime. In Cold Blood was even coined a &ldquo;nonfiction novel.&rdquo; Different genre lines would change the sample.</li>
+          <li><strong>Unverifiable numbers were omitted.</strong> Where no reliable public figure existed, the cell reads &ldquo;Not disclosed&rdquo; rather than an estimate &mdash; so the table is intentionally incomplete in places.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================ FOOTER =============================== -->
+  <footer>
+    <div class="wrap">
+      <h2>Sources &amp; notes</h2>
+      <p>
+        Figures were compiled with AI-assisted web research and cross-checked
+        against the primary sources below. Sales are publisher/press-reported;
+        Goodreads ratings are a snapshot dated July 2026 and change over time.
+        This portfolio is an independent analysis and is not affiliated with any
+        publisher or author.
+      </p>
+      <ul>
+        <li><a href="https://www.goodreads.com/" rel="noopener">Goodreads</a> — average ratings and rating counts per title</li>
+        <li><a href="https://www.penguinrandomhouse.com/" rel="noopener">Penguin Random House</a> and other publisher pages — publication and sales facts</li>
+        <li><a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> — publication history, adaptations, and awards</li>
+        <li><a href="https://www.thebookseller.com/" rel="noopener">The Bookseller</a> — sales milestones</li>
+      </ul>
+      <p>Built as a single, self-contained HTML file with inline CSS. Last compiled July 2026.</p>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       JAVASCRIPT: makes the table sortable.
+       This is the ONLY script on the page. It runs after the HTML is parsed.
+
+       HOW IT WORKS (plain-English walkthrough):
+         1. Find the table and its rows.
+         2. When a column header button is clicked, figure out which column
+            that is, and whether we should sort ascending or descending.
+         3. Read each row's value for that column. For NUMBER columns we read
+            the data-sort attribute (a real number); for TEXT columns we read
+            the visible text.
+         4. Sort the rows array, then re-append the rows in the new order.
+         5. Update aria-sort on the headers so screen readers + the little
+            arrow icons reflect the current sort.
+       ====================================================================== */
+  <script>
+    // Wait until the page's HTML is ready before touching it.
+    document.addEventListener("DOMContentLoaded", function () {
+      var table   = document.getElementById("bookTable");
+      var tbody   = table.querySelector("tbody");
+      var headers = table.querySelectorAll("thead th");
+
+      // Loop over each header cell and wire up a click handler.
+      headers.forEach(function (th, columnIndex) {
+        var button = th.querySelector("button");
+
+        button.addEventListener("click", function () {
+          // Is this column numeric or textual? (set via data-type in the HTML)
+          var type = th.getAttribute("data-type");
+
+          // Decide direction: if this column was already ascending, flip to
+          // descending; otherwise start ascending.
+          var currentlyAsc = th.getAttribute("aria-sort") === "ascending";
+          var ascending = !currentlyAsc;
+
+          // Grab the current rows as a real array so we can sort them.
+          var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+
+          rows.sort(function (rowA, rowB) {
+            var cellA = rowA.children[columnIndex];
+            var cellB = rowB.children[columnIndex];
+            var a, b;
+
+            if (type === "number") {
+              // Use the data-sort attribute (the true number) if present,
+              // otherwise fall back to the cell's text.
+              a = parseFloat(cellA.getAttribute("data-sort"));
+              b = parseFloat(cellB.getAttribute("data-sort"));
+              // Guard against missing values so they don't break sorting.
+              if (isNaN(a)) a = -Infinity;
+              if (isNaN(b)) b = -Infinity;
+              return ascending ? a - b : b - a;
+            } else {
+              // Text sort: compare lowercased strings alphabetically.
+              a = cellA.textContent.trim().toLowerCase();
+              b = cellB.textContent.trim().toLowerCase();
+              if (a < b) return ascending ? -1 : 1;
+              if (a > b) return ascending ? 1 : -1;
+              return 0;
+            }
+          });
+
+          // Re-attach rows in the new order. Appending an existing element
+          // MOVES it, so the table reorders without duplicating anything.
+          rows.forEach(function (row) { tbody.appendChild(row); });
+
+          // Reset every header to "none", then mark the active one.
+          headers.forEach(function (h) { h.setAttribute("aria-sort", "none"); });
+          th.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+        });
+      });
+    });
+  </script>
+</body>
+</html>
